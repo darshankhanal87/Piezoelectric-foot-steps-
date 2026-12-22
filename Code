@@ -1,0 +1,55 @@
+
+/*
+  Project: Piezoelectric Footsteps Power Generation
+  Controller: Arduino UNO
+  Input: Piezoelectric Sensor Module
+  Output: LED Lighting
+*/
+
+const int piezoPin = A0;
+const int ledPin = 9;
+
+const int threshold = 100;
+const unsigned long ledDuration = 2000;
+
+unsigned long lastStepTime = 0;
+unsigned long lastDetectionTime = 0;
+
+const unsigned long debounceDelay = 250;
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+
+  Serial.begin(9600);
+
+  digitalWrite(ledPin, LOW);
+
+  Serial.println("Footstep Energy System Started");
+}
+
+void loop() {
+
+  int sensorValue = analogRead(piezoPin);
+
+  Serial.print("Sensor Value: ");
+  Serial.println(sensorValue);
+
+  unsigned long currentTime = millis();
+
+  // Detect a footstep
+  if (sensorValue > threshold &&
+      currentTime - lastDetectionTime > debounceDelay) {
+
+    lastDetectionTime = currentTime;
+    lastStepTime = currentTime;
+
+    Serial.println("Footstep Detected!");
+
+    digitalWrite(ledPin, HIGH);
+  }
+
+  // Turn off LED after 2 seconds
+  if (currentTime - lastStepTime >= ledDuration) {
+    digitalWrite(ledPin, LOW);
+  }
+}
